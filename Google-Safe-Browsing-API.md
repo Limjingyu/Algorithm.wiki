@@ -51,3 +51,7 @@ CREATE TABLE sb_social_engineering (
 	raw_hash varbinary(32)
 );
 ~~~
+
+safe browsing : https://developers.google.com/safe-browsing/v4/update-api <br/>
+safe browsing groups : https://groups.google.com/forum/#!forum/google-safe-browsing-api <br/>
+safe browsing github : https://github.com/google/safebrowsing/blob/master/urls.go <br/>
