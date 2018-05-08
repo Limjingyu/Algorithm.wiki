@@ -6,19 +6,26 @@
   - 단일 POST요청으로 최대 500 개의 URL을 질의 가능
   - 하나의 API 키로 24 시간 동안 최대 10,000 개의 클라이언트 요청 가능
 - [API developer](https://developers.google.com/safe-browsing/v4/)
-### 목표
-- 우리 프로젝트에서는 trace후 최종 목적지의 ip가 Black Seed IP로 등록되어 있는 경우에 현재의 url과 domain을 black으로 판단한다. 이런 제한에서 벗어나 추가적으로 spam url을 검출하는 방법을 추가하고자 한다.
 
-### key발급 절차([상세 가이드](https://developers.google.com/safe-browsing/v4/get-started))
+### 목표
+- 우리 프로젝트에서는 trace후 최종 목적지의 ip가 Black Seed IP로 등록되어 있는 경우에 현재의 url과 domain을 black으로 판단한다. 이런 제한에서 벗어나 추가적으로 blackUrl을 검출하는 방법을 추가하고자 한다.
+
+### key발급 절차
 1. google계정 등록 및 로그인
 2. Google 개발자 콘솔 프로젝트 생성
 3. API key 발급 신청
-4. 'safe browsing API' 활성화
+4. 'safe browsing API' 활성화<br/>
+[-> 상세 가이드](https://developers.google.com/safe-browsing/v4/get-started)
 
-### API정의
-- threatListUpdate : blackUrl에 대한 정보를 정기적으로 얻어와 DB와 arcusCache 데이터를 갱신 
-- fullHashes : url이 blackUrl인지 확인
-
+### API 정의
+- threatListUpdate([구조분석]())
+  - blackUrl에 대한 정보를 정기적으로 얻어와 DB와 arcusCache 데이터를 갱신 
+  - request
+  - response
+- fullHashes([구조분석]())
+  - url이 blackUrl인지 확인
+  - request
+  - response
 
 ### MySQL Table 설계
 ~~~
@@ -33,14 +40,9 @@ CREATE TABLE sb_master (
 INSERT INTO sb_master (threat_type, state, fetch_available_time) VALUE ('MALWARE', '', NOW());
 INSERT INTO sb_master (threat_type, state, fetch_available_time) VALUE ('SOCIAL_ENGINEERING', '', NOW());
 
-DROP TABLE sb_malware;
-
 CREATE TABLE sb_malware (
 	raw_hash varbinary(32)
 );
-
-DROP TABLE sb_social_engineering;
-
 CREATE TABLE sb_social_engineering (
 	raw_hash varbinary(32)
 );
