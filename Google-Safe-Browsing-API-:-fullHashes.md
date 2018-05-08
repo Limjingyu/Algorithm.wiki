@@ -1,13 +1,13 @@
 - 클래스 설계
   - urlHash
     - UrlHashing
-  - TraceHelper쪽
+  - TraceHelper에서 수행 메소드
     - traceSB
   - API통신관련
-    - SafeBrowsingAPI
+    - SafeBrowsingAPI(수정)
     - FullHashesRequest
     - FullHashesResponse
-    - APIRequestUrl.h
+    - APIRequestUrl.h(수정)
 
 
 - 수행과정
