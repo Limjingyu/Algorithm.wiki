@@ -7,8 +7,6 @@
     - SafeBrowsingAPI
     - ThreatListRequest
     - ThreatListResponse
-    - FullHashesRequest
-    - FullHashesResponse
     - APIRequestUrl.h
   - Watcher
     - MalwareListDao.h
