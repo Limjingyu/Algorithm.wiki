@@ -4,7 +4,7 @@
     - DataQuery.h : query 정보
     - SafeBrowsingDao : DB작업 수행
   - API통신관련
-    - SafeBrowsingAPI : 
+    - SafeBrowsingAPI : url+key정보를 통해 API요청 
     - ThreatListRequest : req필요 변수 선언 / json형식 body생성
     - ThreatListResponse : res필요 변수 선언 / json형식 body분석 / checksum 일치 확인
     - APIRequestUrl.h : API URL정보 보관
