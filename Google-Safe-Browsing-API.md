@@ -17,13 +17,17 @@
 4. 'safe browsing API' 활성화<br/>
 [-> 상세 가이드](https://developers.google.com/safe-browsing/v4/get-started)
 
-### API 정의
-- threatListUpdate([구조분석]())
-  - blackUrl에 대한 정보를 정기적으로 얻어와 DB와 arcusCache 데이터를 갱신 
+### Safe Browsing 절차
+- update
+  - threatListUpdate API를 활용
+  - blackUrl에 대한 정보를 정기적으로 얻어와 DB와 arcusCache 데이터를 갱신
+  - 간략 시나리오
   - request
   - response
-- fullHashes([구조분석]())
+- search
+  - fullHashes API를 활용
   - url이 blackUrl인지 확인
+  - 간략 시나리오
   - request
   - response
 
