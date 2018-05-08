@@ -67,7 +67,7 @@ CREATE TABLE sb_social_engineering (
     1. url 정규화, pattern생성, hashing
     2. Arcus Cache와 해시된 url 정보를 비교
     3. 중복된 해시정보가 있을 경우, requestBody를 생성하여 API HTTP 통신 요청
-    4. responseBody의 hash정보와 1번에서 생성한 ulrHashing정보 비교
+    4. responseBody의 hash정보와 'a'에서 생성한 ulrHashing정보 비교
     5. 일치할 경우 BlackUrl로 판단  
   - [상세정보]()
 
