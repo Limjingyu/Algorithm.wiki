@@ -7,9 +7,9 @@
 ### HTTP Request/Response body
 - Request body
 
-Fields | Description
--------|--------
-client | 클라이언트 메타 데이터 [clientId, clientVersion]
+Fields               | Description
+-------              | --------
+client               | 클라이언트 메타 데이터 [clientId, clientVersion]
 listUpdateRequests[] | 위협 요소 목록 요청 [threatType, platformType, threatEntryType, state, constraints[maxUpdateEntries, maxDatabaseEntries, region, supportedCompressions[]]]
 ~~~
 {
@@ -33,10 +33,10 @@ listUpdateRequests[] | 위협 요소 목록 요청 [threatType, platformType, th
 ~~~
 - Request body
 
-Fields | Description
--------|--------
+Fields                | Description
+-------               | --------
 listUpdateResponses[] | [threatType, threatEntryType, platformType, responseType, additions[], removals[], newClientState, checksum]
-minimumWaitDuration | 클라이언트가 업데이트 요청을하기 전에 대기해야하는 최소 기간
+minimumWaitDuration   | 클라이언트가 업데이트 요청을하기 전에 대기해야하는 최소 기간
 ~~~
 {
   "listUpdateResponses": [{
