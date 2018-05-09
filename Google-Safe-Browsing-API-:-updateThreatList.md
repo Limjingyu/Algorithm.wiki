@@ -3,7 +3,9 @@
 ### 개요
 - blackUrl에 대한 정보를 정기적으로 얻어와 Database와 Arcus Cache 데이터를 갱신
 - API URL : `https://safebrowsing.googleapis.com/v4/threatListUpdates:fetch?key=API_KEY`
-
+- BlackUrl HashData Count
+  - MALWARE : 36만개 내외
+  - SOCIAL ENGINEERING : 113만개 내외
 ### HTTP Request/Response body
 - Request body
 
@@ -67,35 +69,51 @@ minimumWaitDuration   | 클라이언트가 업데이트 요청을하기 전에 �
 ~~~
 
 ### API 수행절차
-1. threatType을 통해 Database접근 객체 생성, 업데이트 가능여부 확인 -(가능하면)-> status값 1로 변경 후 진행
-2. updateThreatList 요청 body생성 - threatType, DB에 저장된 해시값 select
-3. 응답 분석, checksum확인
-4. checksum일치하면 DB, cache update(insert, delete)
-5. status값 0으로 변경 후, 종료
+1. 데몬의 taskFlag값이 true일 경우, taskFlag = false로 변경 후 아래 작업을 수행 <br/>
+   　　　　　　　　　false일 경우, 현재 task는 SLEEP으로 전환
+~~~
+this->running = RUNNING;
+
+if (taskFlag)
+{
+   taskFlag = false;
+   updateSafeBrowsingList(pConn.get());
+   taskFlag = true;
+}
+~~~
+2. threatType을 기준으로 SafeBrowsingDao 객체 생성 및 UPDATE query실행 <br/>
+   `UPDATE sb_master SET status = 1 WHERE threat_type = ? AND fetch_available_time <= NOW() AND status = 0;` <br/>
+   UPDATE query가 성공하면 update작업을 진행
+3. updateThreatList 요청 body생성 : threatType, state값을 set <br/>
+   partial update라면 state값과 rawhash값을 Database에서 SELECT
+4. SafeBrowsingAPI 객체를 생성하여 `threatListUpdate:fetch` POST요청
+5. 응답 분석, checksum확인
+6. checksum일치하면 DB, cache update(insert, delete)
+7. status값 0으로 변경 후, 종료
 
 ### 클래스 설계
-- Manager
+- Data Manager
 
 Class                   | Description
--------                 | --------
-SafeBrowsingDataManager | 스레드 / interval 60초 / 전체로직 수행 / taskFlag로 한 데몬 동시작업 방지
+-------                 | -------- 
+SafeBrowsingDataManager | 스레드로 60초의 interval로 수행<br/> taskFlag로 한 데몬 동시작업 방지
 DataQuery.h             | query 정보
-SafeBrowsingDao         | DB작업 수행
+SafeBrowsingDao         | DataBase Access 작업 수행
 
 - API통신관련
 
 Class              | Description
 -------            | --------
 SafeBrowsingAPI    | url+key정보를 통해 API요청 
-ThreatListRequest  | req필요 변수 선언 / json형식 body생성
-ThreatListResponse | res필요 변수 선언 / json형식 body분석 / checksum 일치 확인
-APIRequestUrl.h    | API URL정보 보관
+ThreatListRequest  | 멤버변수 : threatType, state<br/> json형식의 요청 body생성
+ThreatListResponse | 멤버변수 : threatType, responseType, newClientState, checksum, minimumWaitDuration, addBuffer, removeBuffer <br/> 응답body분석 <br/> checksum 일치 확인
+APIRequestUrl.h    | API요청 URL 정보
 
 - Watcher
 
-Class                        | Description
--------                      | --------
-MalwareListDao.h             |
+Class                        | 
+-------                      | 
+MalwareListDao.h             | 
 MalwareListWatcher           |
 SocialEngineeringListDao.h   |
 SocialEngineeringListWatcher | 
