@@ -3,7 +3,7 @@
 ### 개요
 - blackUrl에 대한 정보를 정기적으로 얻어와 Database와 Arcus Cache 데이터를 갱신
 - API URL : `https://safebrowsing.googleapis.com/v4/threatListUpdates:fetch?key=API_KEY`
-- BlackUrl HashData Count
+- BlackUrl HashData 수
   - MALWARE : 36만개 내외
   - SOCIAL ENGINEERING : 113만개 내외
 ### HTTP Request/Response body
@@ -85,13 +85,19 @@ if (taskFlag)
    `UPDATE sb_master SET status = 1 WHERE threat_type = ? AND fetch_available_time <= NOW() AND status = 0;` <br/>
    　UPDATE query가 성공하면 update작업을 진행 <br/>
    　　　　　　　　　실패하면 continue
-3. updateThreatList 요청 body생성 : threatType, state값을 set <br/>
+3. 요청 body생성 : threatType, state값을 set <br/>
    　full update의 경우, state값은 공백문자열`""`로 지정 <br/>
-   　partial update의 경우, state값과 rawhash값을 Database에서 SELECT
+   　partial update의 경우, state값과 rawHashes값을 Database에서 SELECT <br/>
+   　`SELECT state "FROM sb_master WHERE threat_type = ?;` <br/>
+   　`SELECT raw_hash FROM sb_malware/sb_social_engineering;`
 4. SafeBrowsingAPI 객체를 생성하여 `threatListUpdate:fetch` POST요청
-5. 응답 분석, checksum확인
-6. checksum일치하면 DB, cache update(insert, delete)
-7. status값 0으로 변경 후, 종료
+5. 응답 body분석 : additions의 rawHashes값 분리, removals의 index값으로 저장된 rawhashes값 삭제 준비
+6. checksum 일치하면 DB, cache update진행 <br/>
+   `UPDATE sb_master SET state = ?, fetch_available_time = DATE_ADD(NOW(), INTERVAL (? - ? + 1) SECOND) WHERE threat_type = ?;` <br/>
+   `INSERT INTO sb_malware/sb_social_engineering (raw_hash) VALUE (?);` <br/>
+   `DELETE FROM sb_malware/sb_social_engineering WHERE raw_hash = ?;`
+7. status값 0으로 변경 후, 종료 <br/>
+   `UPDATE sb_master SET status = 0 WHERE threat_type = ? AND status = 1;`
 
 ### 클래스 설계
 - Data Manager
@@ -106,9 +112,9 @@ SafeBrowsingDao         | DataBase Access 작업 수행
 
 Class              | Description
 -------            | --------
-SafeBrowsingAPI    | url+key정보를 통해 API요청 
-ThreatListRequest  | 멤버변수 : threatType, state<br/> json형식의 요청 body생성
-ThreatListResponse | 멤버변수 : threatType, responseType, newClientState, checksum, minimumWaitDuration, addBuffer, removeBuffer <br/> 응답body분석 <br/> checksum 일치 확인
+SafeBrowsingAPI    | url+key정보를 통해 API요청
+ThreatListRequest  | json형식의 요청 body생성 <br/> 멤버변수 : threatType <br/> 　　　　　state
+ThreatListResponse | 응답 body분석 <br/> checksum 일치 확인 <br/> 멤버변수 : threatType <br/> 　　　　　 responseType <br/> 　　　　　 newClientState <br/> 　　　　　 checksum <br/> 　　　　　 minimumWaitDuration <br/> 　　　　　 addBuffer <br/> 　　　　　 removeBuffer
 APIRequestUrl.h    | API요청 URL 정보
 
 - Watcher
