@@ -83,9 +83,11 @@ if (taskFlag)
 ~~~
 2. threatType을 기준으로 SafeBrowsingDao 객체 생성 및 UPDATE query실행 <br/>
    `UPDATE sb_master SET status = 1 WHERE threat_type = ? AND fetch_available_time <= NOW() AND status = 0;` <br/>
-   UPDATE query가 성공하면 update작업을 진행
+   　UPDATE query가 성공하면 update작업을 진행 <br/>
+   　　　　　　　　　실패하면 continue
 3. updateThreatList 요청 body생성 : threatType, state값을 set <br/>
-   partial update라면 state값과 rawhash값을 Database에서 SELECT
+   　full update의 경우, state값은 공백문자열`""`로 지정 <br/>
+   　partial update의 경우, state값과 rawhash값을 Database에서 SELECT
 4. SafeBrowsingAPI 객체를 생성하여 `threatListUpdate:fetch` POST요청
 5. 응답 분석, checksum확인
 6. checksum일치하면 DB, cache update(insert, delete)
