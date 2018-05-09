@@ -22,6 +22,7 @@
 - 개요
   - Local Database와 Arcus Cache에 해시 된 blackUrl 목록을 정기적으로 갱신/저장하여 사용하는 방식
   - 캐시에서 1차로 확인 후 blackUrl일 가능성이 있는 url만을 API요청을 보냄으로써 빠르고 효율적으로 검출
+  - HTTP POST 메소드를 사용하며 요청/응답 형식은 JSON을 사용
 - Local Database 구축
   - MySQL을 사용
   - 테이블 구조
